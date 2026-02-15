@@ -26,16 +26,17 @@
     padding: 10px 15px;
 }
 
-.artigo-md td {
+.artigo-md tr {
     background-color: #28303D;
+    border-top: 1px solid #313c49;
 }
 
 .artigo-md tr:nth-child(even) {
-    background-color: #29303D;
+    border-top: 1px solid #313c49;
 }
 
 .artigo-md tr:hover td {
-    background-color: #191e26;
+    background-color: rgba(25, 30, 38, 0.5);
 }
 
 /* LISTAS */
@@ -76,20 +77,38 @@
     counter-increment: item;
 }
 
+.artigo-md ol li::before {
+    content: counter(item) ". ";
+    position: absolute;
+    color: #7AE2CF;
+    font-weight: bold;
+    left: 12px;
+    text-align: right;
+}
+
+/* LISTAS NIVEL 2 */
+
+.artigo-md ol li ul {
+    margin-left: 0.5rem;
+    margin-top: 10px;
+    margin-bottom: -30px;
+}
+
+.artigo-md ol li ul li::before {
+    content: "➤";
+    color: #FF5555;
+    left: -1.8rem;
+}
+
 /* CODIGOS */
 .artigo-md pre {
-    background-color: #191e26;
-    padding: 12px 15px;
-    border-radius: 8px;
     overflow-x: auto;
-    margin: 16px 0;
-    border: 1px solid #313c49;
     text-indent: -6px;
 }
 
 .artigo-md code {
-    font-size: 0.9rem;
-    border-radius: 10px;
+    font-size: calc(1em - 2px);
+    border-radius: 8px;
     background-color: #191e26;
     padding: 2px 6px 3px 6px;
 }

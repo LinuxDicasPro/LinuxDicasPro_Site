@@ -1,8 +1,8 @@
 import '../css/GenericCard.css'
 
-const banners = import.meta.glob("../assets/*/*/*.webp", { eager: true });
+const banners = import.meta.glob("../assets/*/*/banner.webp", {eager: true});
 
-const GenericCard = ({ type, data, onClick}) => {
+const GenericCard = ({type, data, onClick}) => {
     let banner = data.banner;
     const bannerUrl = banner && typeof banner === "string" ? banners[`../${banner}`]?.default || banner : banner;
     console.log("BANNER MAPEADO", bannerUrl);
@@ -27,7 +27,13 @@ const GenericCard = ({ type, data, onClick}) => {
                     <div className="generic-card-artigo" onClick={() => onClick(data)}>
                         <img src={String(bannerUrl)} alt={data.title} loading="lazy" decoding="async"/>
                         <div className="card-content">
-                            <span>{data.categories}</span>
+                            <div className="generic-card-categories">
+                                {data.categories && data.categories.split(',').map((cat, index) => (
+                                    <span key={index} className="category-tag">
+                                        {cat.trim()}
+                                    </span>
+                                ))}
+                            </div>
                             <h3>{data.title}</h3>
                             <p>{data.date}</p>
                         </div>

@@ -1,77 +1,81 @@
-import React, { useEffect, useState } from "react";
+import React, {useEffect, useState} from "react";
 import '../css/Buscador.css'
 
-const Buscador = ({ data = [], onFilter }) => {
-    const [search, setSearch] = useState("");
+const Buscador = ({data = [], onFilter}) => {
+    const [searchTerm, setSearchTerm] = useState("");
     const [category, setCategory] = useState("todas");
     const [categories, setCategories] = useState([]);
 
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
-        const s = params.get("busca") || "";
-        const c = params.get("categoria") || "todas";
-        setSearch(s);
-        setCategory(c);
+        setSearchTerm(params.get("busca") || "");
+        setCategory(params.get("categoria") || "todas");
     }, []);
 
     useEffect(() => {
         const uniqueCategories = Array.from(
             new Set(
                 data.flatMap((item) =>
-                    (item.categories || "")
-                        .split(",")
-                        .map((c) => c.trim())
-                        .filter((c) => c.length > 0)
+                    (item.categories || "").split(",").map((c) => c.trim()).filter(Boolean)
                 )
             )
         );
         setCategories(uniqueCategories);
     }, [data]);
 
-    useEffect(() => {
-        const term = search.toLowerCase();
+    let executeFilter;
+    executeFilter = (currentSearch, currentCategory) => {
+        const term = currentSearch.toLowerCase();
+
         const filtered = data.filter((item) => {
             const titleMatch = item.title.toLowerCase().includes(term);
             const categoryMatch =
-                category === "todas" ||
-                (item.categories &&
-                    item.categories.toLowerCase().includes(category.toLowerCase()));
+                currentCategory === "todas" ||
+                (item.categories && item.categories.toLowerCase().includes(currentCategory.toLowerCase()));
             return titleMatch && categoryMatch;
         });
 
         onFilter(filtered);
 
         const params = new URLSearchParams(window.location.search);
-        if (search) params.set("busca", search);
-        else params.delete("busca");
+        currentSearch ? params.set("busca", currentSearch) : params.delete("busca");
+        currentCategory !== "todas" ? params.set("categoria", currentCategory) : params.delete("categoria");
 
-        if (category && category !== "todas") params.set("categoria", category);
-        else params.delete("categoria");
+        window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
+    };
 
-        const url = `${window.location.pathname}?${params.toString()}`;
-        window.history.replaceState({}, "", url);
-    }, [search, category, data, onFilter]);
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            executeFilter(searchTerm, category);
+        }, 300);
+
+        return () => clearTimeout(handler);
+    }, [category, executeFilter, searchTerm]);
+
+    const handleCategoryChange = (e) => {
+        const newCat = e.target.value;
+        setCategory(newCat);
+        executeFilter(searchTerm, newCat);
+    };
 
     return (
         <div className="buscador">
             <input
                 type="text"
                 placeholder="Buscar artigo..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 className="buscador-input"
             />
             <div className="buscador-select-wrapper">
                 <select
                     value={category}
-                    onChange={(e) => setCategory(e.target.value)}
+                    onChange={handleCategoryChange}
                     className="buscador-select"
                 >
                     <option value="todas">Todos</option>
                     {categories.map((cat) => (
-                        <option key={cat} value={cat}>
-                            {cat}
-                        </option>
+                        <option key={cat} value={cat}>{cat}</option>
                     ))}
                 </select>
             </div>

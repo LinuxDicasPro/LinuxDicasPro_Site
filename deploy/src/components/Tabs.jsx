@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, {useEffect, useState} from 'react';
 import '../css/SideMenu.css'
 import icon from "../assets/menu.svg";
 
-const Tabs = ({ children, defaultIndex = 0 }) => {
+const Tabs = ({children, defaultIndex = 0}) => {
     const [activeIndex, setActiveIndex] = useState(defaultIndex);
     const [isMobile, setIsMobile] = useState(window.innerWidth < 600);
     const [menuOpen, setMenuOpen] = useState(false);
@@ -48,9 +48,9 @@ const Tabs = ({ children, defaultIndex = 0 }) => {
                 <div>
                     <div className="menu-toggle-wrapper">
                         <button className="menu-toggle"
-                            onClick={() => setMenuOpen((prev) => !prev)}
-                            aria-expanded={menuOpen} aria-label="Alternar Abas">
-                            <img src={String(icon)} alt="Menu" className="icone-voltar" />
+                                onClick={() => setMenuOpen((prev) => !prev)}
+                                aria-expanded={menuOpen} aria-label="Alternar Abas">
+                            <img src={String(icon)} alt="Menu" className="icone-voltar"/>
                         </button>
                     </div>
                     <nav className={`side-menu ${menuOpen ? "open" : ""}`}>
@@ -61,7 +61,8 @@ const Tabs = ({ children, defaultIndex = 0 }) => {
                                     className={index === activeIndex ? "active" : ""}
                                     onClick={() => handleTabClick(index, tab["props"].label)}
                                 >
-                                    {icon && <img src={tab["props"].icon} alt={tab["props"].label} className="tab-icon" />}
+                                    {icon &&
+                                        <img src={tab["props"].icon} alt={tab["props"].label} className="tab-icon"/>}
                                     {tab["props"].label}
                                 </li>
                             ))}
@@ -81,7 +82,14 @@ const Tabs = ({ children, defaultIndex = 0 }) => {
             )}
 
             <div className="tabs-content">
-                {panels[activeIndex] || null}
+                {panels.map((panel, index) => (
+                    <div
+                        key={index}
+                        style={{display: index === activeIndex ? "block" : "none"}}
+                    >
+                        {panel}
+                    </div>
+                ))}
             </div>
         </div>
     );

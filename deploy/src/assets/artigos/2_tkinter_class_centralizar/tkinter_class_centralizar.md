@@ -1,4 +1,4 @@
-[Python]::
+[Python,Tkinter]::
 # Como Criar uma Janela Tkinter Centralizada em Python
 
 Quando desenvolvemos aplicações gráficas em **Python com Tkinter**, é comum

@@ -1,0 +1,14 @@
+[
+    {
+        "name": "Zorin OS",
+        "categories": ["Para Iniciantes", "Recomendado"],
+        "iconName": "zorin.svg",
+        "link": "https://zorin.com/os/"
+    },
+    {
+        "name": "Linux Mint",
+        "categories": ["Para Iniciantes", "Recomendado"],
+        "iconName": "mint.svg",
+        "link": "https://linuxmint.com"
+    }
+]

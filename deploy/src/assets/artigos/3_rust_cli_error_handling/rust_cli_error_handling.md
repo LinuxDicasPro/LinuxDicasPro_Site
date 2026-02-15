@@ -28,7 +28,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-- O operador `?` propaga o erro para `main()`.  
+- O operador `?` propaga o erro para `main()`.
 - A mensagem não será exibida corretamente no terminal, pois o `\n` aparece literalmente
 na saída do terminal e não quebra a linha.
 
@@ -69,8 +69,8 @@ exibir mensagens de erro.
 Embora `run()?` seja idiomático para funções internas, em CLIs ele apresenta limitações:
 
 - **Controle de saída:** você não consegue customizar com precisão 
-como a mensagem de erro aparece.  
-- **Legibilidade:** mensagens multiline serão certamente escapadas.  
+como a mensagem de erro aparece.
+- **Legibilidade:** mensagens multiline serão certamente escapadas.
 
 ## 4. Alternativa com `unwrap_or_else`
 
@@ -88,42 +88,42 @@ fn main() {
 }
 ```
 
-- O closure é chamado somente se houver erro.  
-- `eprintln!` garante interpretação correta das quebras de linha.  
+- O closure é chamado somente se houver erro.
+- `eprintln!` garante interpretação correta das quebras de linha.
 - Código de saída é definido explicitamente.
 
-### 5. Vantagens do padrão `run() -> Result` + `match`/`unwrap_or_else`
+## 5. Vantagens do padrão `run() -> Result` + `match`/`unwrap_or_else`
 
 - **Separação de responsabilidades:** `run()` cuida da lógica, `main()` cuida da 
-saída e do código de erro.  
-- **Mensagens legíveis:** quebras de linha são preservadas.  
+saída e do código de erro.
+- **Mensagens legíveis:** quebras de linha são preservadas.
 - **Compatibilidade com scripts:** códigos de saída consistentes facilitam
-integração com pipelines.  
+integração com pipelines.
 - **Flexibilidade:** permite customizar prefixos, logs e comportamentos sem 
 alterar `run()`.
 
 ## 6. Boas Práticas
 
-1. Sempre use `Box<dyn Error>` em funções que podem retornar diferentes tipos de erro.  
-2. Prefira `eprintln!` para mensagens de erro, nunca `println!`.  
+1. Sempre use `Box<dyn Error>` em funções que podem retornar diferentes tipos de erro.
+2. Prefira `eprintln!` para mensagens de erro, nunca `println!`.
 3. Use `match` ou `unwrap_or_else` em `main()` para capturar erros e definir
-código de saída.  
-4. Evite imprimir diretamente `Err(...)` com `{:?}`, especialmente se houver `\n`.  
+código de saída.
+4. Evite imprimir diretamente `Err(...)` com `{:?}`, especialmente se houver `\n`.
 5. Mantenha a lógica do programa separada do tratamento de saída.
 
 ## 7. Conclusão
 
 O tratamento adequado de erros em programas de linha de comando em Rust não é
 apenas uma questão estética, mas de usabilidade e profissionalismo.
-Ao invés de confiar no run()? direto em main(), é recomendável adotar um padrão
+Ao invés de confiar no `run()?` direto em `main()`, é recomendável adotar um padrão
 claro de captura e exibição dos erros, usando match ou unwrap_or_else em conjunto
 com eprintln!.
 
 Isso garante:
-- Mensagens claras e legíveis, sem \n escapados.
+- Mensagens claras e legíveis, sem `\n` escapados.
 - Códigos de saída corretos, fundamentais para scripts e pipelines.
-- Separação de responsabilidades, mantendo a lógica em run() e a comunicação com o
-usuário em main().
+- Separação de responsabilidades, mantendo a lógica em `run()` e a comunicação com o
+usuário em `main()`.
 
 Seguindo essas práticas, você terá CLIs mais consistentes, fáceis de integrar
 em automações e que passam maior confiança para o usuário final.

@@ -9,7 +9,7 @@ const Comunicados = () => {
         <div>
             <h2>📢 Comunicados e Dicas</h2>
             <div className="comunicados">
-                {comunicados.map(({ titulo, descricao }, index) => (
+                {comunicados.map(({titulo, descricao}, index) => (
                     <div className="comunicado-card" key={index}>
                         <h3>{titulo}</h3>
                         <p>{descricao}</p>

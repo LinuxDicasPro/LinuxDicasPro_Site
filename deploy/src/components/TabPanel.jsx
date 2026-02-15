@@ -1,4 +1,4 @@
-const TabPanel = ({ children }) => {
+const TabPanel = ({children}) => {
     return <div className="tab-panel">{children}</div>;
 };
 

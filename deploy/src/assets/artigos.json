@@ -1,5 +1,13 @@
 [
     {
+        "categories": "Iced,Rust",
+        "title": "Importando imagens corretamente no iced",
+        "link": "assets/artigos/5_import_image_iced/import_image_iced.md",
+        "banner":"assets/artigos/5_import_image_iced/banner.webp",
+        "date": "fevereiro 14, 2026"
+    }
+,
+    {
         "categories": "API",
         "title": "Como Obter a Chave API do YouTube",
         "link": "assets/artigos/4_youtube_api_key_guide/youtube_api_key_guide.md",
@@ -16,18 +24,18 @@
     }
 ,
     {
-        "categories": "Java",
-        "title": "Como Corrigir Fontes Feias em Aplicativos Java no Linux",
-        "link": "assets/artigos/1_java_font_fix/java_font_fix.md",
-        "banner":"assets/artigos/1_java_font_fix/banner.webp",
+        "categories": "Python,Tkinter",
+        "title": "Como Criar uma Janela Tkinter Centralizada em Python",
+        "link": "assets/artigos/2_tkinter_class_centralizar/tkinter_class_centralizar.md",
+        "banner":"assets/artigos/2_tkinter_class_centralizar/banner.webp",
         "date": "setembro 29, 2025"
     }
 ,
     {
-        "categories": "Python",
-        "title": "Como Criar uma Janela Tkinter Centralizada em Python",
-        "link": "assets/artigos/2_tkinter_class_centralizar/tkinter_class_centralizar.md",
-        "banner":"assets/artigos/2_tkinter_class_centralizar/banner.webp",
+        "categories": "Java",
+        "title": "Como Corrigir Fontes Feias em Aplicativos Java no Linux",
+        "link": "assets/artigos/1_java_font_fix/java_font_fix.md",
+        "banner":"assets/artigos/1_java_font_fix/banner.webp",
         "date": "setembro 29, 2025"
     }
 ]

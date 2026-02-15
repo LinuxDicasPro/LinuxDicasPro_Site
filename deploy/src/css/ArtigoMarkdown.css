@@ -49,9 +49,9 @@
 }
 
 .artigo-markdown-banner {
-    width: calc(100% + 44px);
+    width: 1200px;
     margin: -14px -22px 10px -22px;
-    height: 40vh;
+    height: 42vh;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
     object-fit: cover;

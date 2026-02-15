@@ -1,0 +1,109 @@
+.distros-sidebar-container {
+    width: 100%;
+}
+
+.distros-title {
+    color: #7AE2CF;
+    margin: 50px 0 20px 0 !important;
+    text-align: left !important;
+}
+
+.distros-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.distros-item-link {
+    text-decoration: none;
+    display: block;
+    color: inherit;
+}
+
+.distros-item {
+    display: flex;
+    align-items: center;
+    background-color: #191e26;
+    gap: 20px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid #293a41;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.distros-item-link:hover .distros-item {
+    transform: translateX(5px);
+    border-color: #7AE2CF;
+    background-color: #1e252f;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.distro-icon {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.distro-info-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    overflow: hidden;
+}
+
+.distro-name {
+    color: #d0f7ee;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.distro-tags-container {
+    display: flex;
+    flex-direction: row;
+    margin-left: auto;
+}
+
+.distro-tag {
+    margin: 12px;
+    padding: 8px 16px 3px 16px;
+    border-radius: 6px;
+}
+
+.distro-tag.beginner { background: #1b2b2a; color: #7AE2CF; border: 1px solid #7AE2CF44; }
+.distro-tag.games { background: #2b1b1b; color: #e27acf; border: 1px solid #e27acf44; }
+.distro-tag.low-spec { background: #2a2d1b; color: #d4e27a; border: 1px solid #d4e27a44; }
+.distro-tag.atomic { background: #1b212b; color: #7aa2e2; border: 1px solid #7aa2e244; }
+.distro-tag.pendrive { background: #2b1b1b; color: #e27a7a; border: 1px solid #e27a7a44; }
+.distro-tag.minimalist { background: #222222; color: #ffffff; border: 1px solid #ffffff44; }
+.distro-tag.advanced { background: #2b241b; color: #e2b77a; border: 1px solid #e2b77a44; }
+.distro-tag.popular { background: #292719; color: #ffd400; border: 1px solid #292719; }
+
+.distro-tag.recommended {
+    background: #003c00;
+    color: #00ff00;
+    border: 2px solid #00ff00;
+    font-weight: bold;
+    text-transform: uppercase;
+    box-shadow: inset 0 0 6px rgb(39, 255, 0), 0 0 12px rgb(39, 255, 0);
+}
+
+.distro-arrow-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+}
+
+.distro-arrow-svg {
+    width: 48px;
+    height: 48px;
+    /*filter: drop-shadow(0 0 5px rgba(122, 226, 207, 0.5));*/
+    transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.distros-item-link:hover .distro-arrow-svg {
+    transform: translateX(3px);
+    opacity: 1;
+}

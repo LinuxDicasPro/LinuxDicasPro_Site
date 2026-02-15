@@ -3,6 +3,14 @@
         {
             "titulo": "Site do LinuxProativo!",
             "descricao": "É com grande felicidade que eu anuncio o lançamento do novo site do LinuxProativo! 🎉\n\nAgora você poderá acessar todos os tutoriais, dicas, guias e novidades do mundo Linux em um único lugar, com um design moderno, navegação intuitiva e conteúdo sempre atualizado."
+        },
+        {
+            "titulo": "Como Limpar Cache de Ícones e Imagens do Dolphin",
+            "descricao": "O Dolphin usa o cache de Thubnails: ~/.cache/thumbnails/.\nTambém usa o icon_cache.kcache para os ícones.\n\nPortanto os Comandos são:\n$ rm -rf ~/.cache/icon-cache.kcache\n$ rm -rf ~/.cache/thumbnails/*\n\nCuidado pra não copiar errado comandos com rm.  Já vi gente detonando o sistema por causa disso."
+        },
+        {
+            "titulo": "Arquivos da Lixeira",
+            "descricao": "Por curiosidade, achei um diretório em ~/.local/share/Trash/files/, que tem todos os arquivos enviados para a Lixeira."
         }
     ],
     "links": [],

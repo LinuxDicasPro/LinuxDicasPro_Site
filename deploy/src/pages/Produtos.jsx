@@ -11,6 +11,9 @@ const Produtos = () => {
     const [mercadoLivreProdutos] = useState(
         produtosCache?.["produtos"]?.["mercado_livre"] || database.produtos.mercado_livre || []
     );
+    const [shopeeProdutos] = useState(
+        produtosCache?.["produtos"]?.["shopee"] || database.produtos.shopee || []
+    );
 
     if (!produtosCache) produtosCache = database;
 
@@ -19,6 +22,7 @@ const Produtos = () => {
             <div className="top-section top-column">
                 <ItemList title="Recomendações da Amazon" type="produto" items={amazonProdutos} />
                 <ItemList title="Recomendações do Mercado Livre" type="produto" items={mercadoLivreProdutos} />
+                <ItemList title="Recomendações da Shopee" type="produto" items={shopeeProdutos} />
             </div>
         </div>
     );

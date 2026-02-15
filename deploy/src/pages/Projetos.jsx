@@ -1,12 +1,12 @@
-import React, {useCallback, useRef, useState} from "react";
+import React, {useCallback, useEffect, useRef, useState} from "react";
 import GenericCard from "../components/GenericCard";
 import ArtigoMarkdown from "../components/ArtigoMarkdown.jsx";
 import projetosData from "../assets/projetos.json";
 
 // eslint-disable-next-line
-import { motion, AnimatePresence } from "framer-motion";
+import {motion, AnimatePresence} from "framer-motion";
 
-const markdownFiles = import.meta.glob("../assets/projetos/*/*.md", { import: "default", query: "?raw" });
+const markdownFiles = import.meta.glob("../assets/projetos/*/*.md", {import: "default", query: "?raw"});
 let projetosCache = projetosData || [];
 
 const Projetos = () => {
@@ -33,12 +33,36 @@ const Projetos = () => {
         } else {
             console.error("Markdown não encontrado:", path);
         }
+
+        const url = new URL(window.location);
+        url.searchParams.set("projeto", encodeURIComponent(projeto.title));
+        window.history.replaceState({}, "", url);
     }, []);
+
+    useEffect(() => {
+        if (projetos.length === 0) return;
+        const params = new URLSearchParams(window.location.search);
+        const projetoId = params.get("projeto");
+        if (!projetoId) return;
+
+        const projeto = projetos.find((p) => encodeURIComponent(p.title) === projetoId);
+        if (projeto) {
+            handleOpenProjeto(projeto).then();
+        }
+    }, [projetos, handleOpenProjeto]);
 
     const backToList = () => {
         setSelectedProjeto(null);
         setConteudoContent("");
+
+        const url = new URL(window.location);
+        url.searchParams.delete("projeto");
+        window.history.replaceState({}, "", url);
     };
+
+    if (new URLSearchParams(window.location.search).get("projeto") && !selectedProjeto) {
+        return <></>;
+    }
 
     return (
         <div className="page">
@@ -47,10 +71,10 @@ const Projetos = () => {
                     {selectedProjeto ? (
                         <motion.div
                             key="detalhe"
-                            initial={firstRenderRef.current ? false : { opacity: 0, x: 40 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 40 }}
-                            transition={{ duration: 0.4 }}
+                            initial={firstRenderRef.current ? false : {opacity: 0, x: 40}}
+                            animate={{opacity: 1, x: 0}}
+                            exit={{opacity: 0, x: 40}}
+                            transition={{duration: 0.4}}
                         >
                             <ArtigoMarkdown
                                 artigo={{
@@ -67,14 +91,19 @@ const Projetos = () => {
                         <div>
                             <motion.div
                                 key="lista"
-                                initial={firstRenderRef.current ? false : { opacity: 0, x: -40 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                exit={{ opacity: 0, x: -40 }}
-                                transition={{ duration: 0.4 }}
+                                initial={firstRenderRef.current ? false : {opacity: 0, x: -40}}
+                                animate={{opacity: 1, x: 0}}
+                                exit={{opacity: 0, x: -40}}
+                                transition={{duration: 0.4}}
                             >
                                 <div className="top-section top-column">
                                     {projetos.map((p) => (
-                                        <GenericCard key={p.title} type="projeto" data={p} onClick={() => handleOpenProjeto(p)}/>
+                                        <GenericCard
+                                            key={p.title}
+                                            type="projeto"
+                                            data={p}
+                                            onClick={() => handleOpenProjeto(p)}
+                                        />
                                     ))}
                                 </div>
                             </motion.div>

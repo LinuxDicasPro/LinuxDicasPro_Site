@@ -1,11 +1,21 @@
 import { useState } from "react";
 import Comunicados from "../components/Comunicados";
+import DistroItem from "../components/DistroItem";
 import '../css/Welcome.css'
 import '../css/ComunicadosModal.css';
+import '../css/DistrosSidebar.css';
 import icon from "../assets/close.svg";
+import distrosData from "../assets/distros.json";
+
+const distroIcons = import.meta.glob("../assets/icons/*.svg", { eager: true });
 
 const Inicio = () => {
     const [modalOpen, setModalOpen] = useState(false);
+
+    const getDistroIcon = (iconName) => {
+        const path = `../assets/icons/${iconName}`;
+        return distroIcons[path]?.default || null;
+    };
 
     return (
         <div className="page">
@@ -33,6 +43,21 @@ const Inicio = () => {
 
                 <div className="welcome-comunicados">
                     <Comunicados />
+                </div>
+
+                <div className="distros-sidebar-container">
+                    <h2 className="distros-title">Distros Recomendadas</h2>
+                    <div className="distros-list">
+                        {distrosData.map((distro, index) => (
+                            <DistroItem
+                                key={index}
+                                icon={getDistroIcon(distro["iconName"])}
+                                name={distro.name}
+                                categories={distro.categories}
+                                link={distro.link}
+                            />
+                        ))}
+                    </div>
                 </div>
 
                 {modalOpen && (
