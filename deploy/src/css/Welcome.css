@@ -19,10 +19,6 @@
 
 .welcome-comunicados {
     margin: 10px 5px;
-    /*display: flex;*/
-    /*justify-content: center;*/
-    /*align-items: center;*/
-    /*flex-direction: column;*/
     background-image: url("/src/assets/welcome2-bg.webp");
     min-height: 320px;
     max-width: 600px;
