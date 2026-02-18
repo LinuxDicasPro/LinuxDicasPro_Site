@@ -1,8 +1,9 @@
+import {lazy} from "react";
+
 import Tabs from './components/Tabs';
 import Tab from './components/Tab';
 import TabPanel from './components/TabPanel';
 
-import {lazy} from "react";
 const Inicio = lazy(() => import('./pages/Inicio'));
 const Produtos = lazy(() => import('./pages/Produtos'));
 const Projetos = lazy(() => import('./pages/Projetos'));

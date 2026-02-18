@@ -12,6 +12,7 @@
     border: 1px solid #313c49;
     border-radius: 10px;
     overflow: hidden;
+    contain: paint;
 }
 
 .artigo-md th,
@@ -29,6 +30,7 @@
 .artigo-md tr {
     background-color: #28303D;
     border-top: 1px solid #313c49;
+    will-change: background-color;
 }
 
 .artigo-md tr:nth-child(even) {
@@ -87,7 +89,6 @@
 }
 
 /* LISTAS NIVEL 2 */
-
 .artigo-md ol li ul {
     margin-left: 0.5rem;
     margin-top: 10px;
@@ -155,6 +156,8 @@
     margin: 20px auto;
     max-width: 100%;
     height: auto;
+    border-radius: 4px;
+    content-visibility: auto;
 }
 
 /* TEXTO */
@@ -163,6 +166,7 @@
     margin-bottom: 1.5rem;
     font-size: 1.1rem;
     text-align: justify;
+    overflow-wrap: break-word;
 }
 
 @media (max-width: 599px) {
@@ -172,38 +176,37 @@
     .artigo-md a {
         font-size: 0.9rem;
     }
-
     .artigo-md p {
         line-height: 1.6;
-    }
-
-    .artigo-md code,
-    .artigo-md pre {
-        font-size: 0.7rem;
     }
 
     .artigo-md a {
         line-height: 1.2rem;
     }
-
     .artigo-md h2,
     .artigo-md h3 {
         font-size: 1.1rem !important;
     }
-
     .artigo-md th {
         font-size: 1rem;
         padding: 6px 8px;
     }
-
     .artigo-md td {
         font-size: 0.9rem;
         padding: 6px 8px;
     }
-
     .artigo-md table {
         font-size: 0.9rem;
         display: block;
         overflow-x: auto;
+    }
+    .artigo-md pre {
+        font-size: calc(1em - 5px);
+    }
+}
+
+@media (max-width: 970px) {
+    .artigo-md pre {
+        font-size: calc(1em - 3px);
     }
 }

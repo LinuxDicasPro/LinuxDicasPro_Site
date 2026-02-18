@@ -1,36 +1,24 @@
-import React, {useEffect, useState} from "react";
+import React, { useCallback, useEffect, useState, useMemo } from "react";
 import '../css/Buscador.css'
 
-const Buscador = ({data = [], onFilter}) => {
+const Buscador = ({ data = [], onFilter }) => {
     const [searchTerm, setSearchTerm] = useState("");
     const [category, setCategory] = useState("todas");
-    const [categories, setCategories] = useState([]);
-
-    useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        setSearchTerm(params.get("busca") || "");
-        setCategory(params.get("categoria") || "todas");
-    }, []);
-
-    useEffect(() => {
-        const uniqueCategories = Array.from(
+    const categories = useMemo(() => {
+        return Array.from(
             new Set(
                 data.flatMap((item) =>
                     (item.categories || "").split(",").map((c) => c.trim()).filter(Boolean)
                 )
             )
         );
-        setCategories(uniqueCategories);
     }, [data]);
 
-    let executeFilter;
-    executeFilter = (currentSearch, currentCategory) => {
+    const executeFilter = useCallback((currentSearch, currentCategory) => {
         const term = currentSearch.toLowerCase();
-
         const filtered = data.filter((item) => {
             const titleMatch = item.title.toLowerCase().includes(term);
-            const categoryMatch =
-                currentCategory === "todas" ||
+            const categoryMatch = currentCategory === "todas" ||
                 (item.categories && item.categories.toLowerCase().includes(currentCategory.toLowerCase()));
             return titleMatch && categoryMatch;
         });
@@ -40,15 +28,13 @@ const Buscador = ({data = [], onFilter}) => {
         const params = new URLSearchParams(window.location.search);
         currentSearch ? params.set("busca", currentSearch) : params.delete("busca");
         currentCategory !== "todas" ? params.set("categoria", currentCategory) : params.delete("categoria");
-
         window.history.replaceState({}, "", `${window.location.pathname}?${params.toString()}`);
-    };
+    }, [data, onFilter]);
 
     useEffect(() => {
         const handler = setTimeout(() => {
             executeFilter(searchTerm, category);
         }, 300);
-
         return () => clearTimeout(handler);
     }, [category, executeFilter, searchTerm]);
 

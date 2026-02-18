@@ -8,10 +8,17 @@
     background-color: #202731;
     height: calc(100vh - 95px);
     overflow-y: auto;
+    backface-visibility: hidden;
+    -webkit-overflow-scrolling: touch;
 }
 
 .page h2 {
     text-align: center;
+}
+
+.tab-active-panel {
+    contain: layout style;
+    will-change: opacity, transform;
 }
 
 .top-section {
@@ -100,7 +107,7 @@
     }
 }
 
-@media (max-width: 599px) { /* 600px */
+@media (max-width: 599px) {
     .page {
         margin-top: 3.1rem;
         height: calc(100vh - 65px);

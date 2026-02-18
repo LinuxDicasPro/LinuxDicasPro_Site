@@ -1,21 +1,33 @@
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import Comunicados from "../components/Comunicados";
 import DistroItem from "../components/DistroItem";
-import '../css/Welcome.css'
+import iconClose from "../assets/close.svg";
+import distrosData from "../assets/distros.json";
+import '../css/Welcome.css';
 import '../css/ComunicadosModal.css';
 import '../css/DistrosSidebar.css';
-import icon from "../assets/close.svg";
-import distrosData from "../assets/distros.json";
 
 const distroIcons = import.meta.glob("../assets/icons/*.svg", { eager: true });
+const iconMap = Object.fromEntries(
+    Object.entries(distroIcons).map(([path, module]) => [
+        path.split('/').pop(),
+        module.default
+    ])
+);
 
 const Inicio = () => {
     const [modalOpen, setModalOpen] = useState(false);
 
-    const getDistroIcon = (iconName) => {
-        const path = `../assets/icons/${iconName}`;
-        return distroIcons[path]?.default || null;
-    };
+    const toggleModal = useCallback(() => {
+        setModalOpen(prev => !prev);
+    }, []);
+
+    const distrosLista = useMemo(() => {
+        return distrosData.map((distro) => ({
+            ...distro,
+            resolvedIcon: iconMap[distro["iconName"]] || null
+        }));
+    }, []);
 
     return (
         <div className="page">
@@ -35,23 +47,21 @@ const Inicio = () => {
                         Acompanhe os projetos do canal, desenvolvidos para ajudar e agregar ao ecossistema <b>Linux</b>.
                     </p>
                     <div className="comunicados-button-wrapper">
-                        <button className="comunicados-button" onClick={() => setModalOpen(true)}>
+                        <button className="comunicados-button" onClick={toggleModal}>
                             Comunicados e Dicas
                         </button>
                     </div>
                 </div>
-
                 <div className="welcome-comunicados">
                     <Comunicados />
                 </div>
-
                 <div className="distros-sidebar-container">
                     <h2 className="distros-title">Distros Recomendadas</h2>
                     <div className="distros-list">
-                        {distrosData.map((distro, index) => (
+                        {distrosLista.map((distro, index) => (
                             <DistroItem
-                                key={index}
-                                icon={getDistroIcon(distro["iconName"])}
+                                key={`${distro.name}-${index}`}
+                                icon={distro.resolvedIcon}
                                 name={distro.name}
                                 categories={distro.categories}
                                 link={distro.link}
@@ -59,23 +69,26 @@ const Inicio = () => {
                         ))}
                     </div>
                 </div>
-
-                {modalOpen && (
-                    <div className="comunicados-modal" onClick={() => setModalOpen(false)} >
-                        <div className="comunicados-modal-content" onClick={(e) => e.stopPropagation()} >
-                            <div className="comunicados-modal-close-wrapper">
-                                <button className="comunicados-modal-close" onClick={() => setModalOpen(false)} >
-                                    <img src={String(icon)} alt="Voltar" className="icone-voltar" />
-                                </button>
-                            </div>
-                            <Comunicados />
-                        </div>
-                    </div>
-                )}
             </div>
+            {modalOpen && (
+                <div className="comunicados-modal" onClick={toggleModal} role="dialog">
+                    <div className="comunicados-modal-content" onClick={(e) => e.stopPropagation()}>
+                        <div className="comunicados-modal-close-wrapper">
+                            <button className="comunicados-modal-close" onClick={toggleModal}>
+                                <img
+                                    src={String(iconClose)}
+                                    alt="Fechar"
+                                    className="icone-voltar"
+                                    decoding="async"
+                                />
+                            </button>
+                        </div>
+                        <Comunicados />
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
 
 export default Inicio;
-

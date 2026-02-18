@@ -53,6 +53,13 @@
     overflow: hidden;
 }
 
+.distro-logoname {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: center;
+}
+
 .distro-name {
     color: #d0f7ee;
     font-weight: bold;
@@ -61,7 +68,9 @@
 
 .distro-tags-container {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
     margin-left: auto;
 }
 
@@ -99,11 +108,38 @@
 .distro-arrow-svg {
     width: 48px;
     height: 48px;
-    /*filter: drop-shadow(0 0 5px rgba(122, 226, 207, 0.5));*/
     transition: transform 0.3s ease, filter 0.3s ease;
 }
 
 .distros-item-link:hover .distro-arrow-svg {
     transform: translateX(3px);
     opacity: 1;
+}
+
+@media (max-width: 599px) { /* 600px */
+    .distro-tag {
+        font-size: 13px;
+    }
+    .distro-name {
+        font-size: 1rem;
+    }
+    .distro-icon {
+        width: 36px;
+        height: 36px;
+    }
+    .distros-title {
+        font-size: 1.4rem;
+        text-align: center !important;
+    }
+}
+
+@media (max-width: 970px) {
+    .distros-item {
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+    }
+    .distro-arrow-wrapper {
+        display: none;
+    }
 }

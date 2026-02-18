@@ -1,117 +1,138 @@
-import React, {useCallback, useEffect, useRef, useState} from "react";
+import React, {useCallback, useEffect, useRef, useState, useMemo} from "react";
 import GenericCard from "../components/GenericCard";
 import ArtigoMarkdown from "../components/ArtigoMarkdown.jsx";
 import projetosData from "../assets/projetos.json";
 
-// eslint-disable-next-line
-import {motion, AnimatePresence} from "framer-motion";
-
 const markdownFiles = import.meta.glob("../assets/projetos/*/*.md", {import: "default", query: "?raw"});
-let projetosCache = projetosData || [];
 
 const Projetos = () => {
-    const [projetos] = useState(projetosCache);
-    const [selectedProjeto, setSelectedProjeto] = useState(null);
-    const [conteudoContent, setConteudoContent] = useState("");
-    const firstRenderRef = useRef(true);
+    const projetos = useMemo(() => projetosData || [], []);
 
-    const handleOpenProjeto = useCallback(async (projeto) => {
-        firstRenderRef.current = false;
-        setSelectedProjeto(projeto);
-        setConteudoContent("");
-
-        const path = `../${projeto.link}`;
-        const loader = markdownFiles[path];
-
-        if (loader) {
-            try {
-                const md = await loader();
-                setConteudoContent(md);
-            } catch (err) {
-                console.error("Erro ao carregar markdown:", err);
-            }
-        } else {
-            console.error("Markdown não encontrado:", path);
-        }
-
-        const url = new URL(window.location);
-        url.searchParams.set("projeto", encodeURIComponent(projeto.title));
-        window.history.replaceState({}, "", url);
-    }, []);
-
-    useEffect(() => {
-        if (projetos.length === 0) return;
+    const getInitialProjeto = () => {
         const params = new URLSearchParams(window.location.search);
-        const projetoId = params.get("projeto");
-        if (!projetoId) return;
-
-        const projeto = projetos.find((p) => encodeURIComponent(p.title) === projetoId);
-        if (projeto) {
-            handleOpenProjeto(projeto).then();
+        const projetoTitle = params.get("projeto");
+        if (projetoTitle) {
+            const decodedTitle = decodeURIComponent(projetoTitle);
+            return projetos.find(p => p.title === decodedTitle) || null;
         }
-    }, [projetos, handleOpenProjeto]);
-
-    const backToList = () => {
-        setSelectedProjeto(null);
-        setConteudoContent("");
-
-        const url = new URL(window.location);
-        url.searchParams.delete("projeto");
-        window.history.replaceState({}, "", url);
+        return null;
     };
 
-    if (new URLSearchParams(window.location.search).get("projeto") && !selectedProjeto) {
-        return <></>;
-    }
+    const [selectedProjeto, setSelectedProjeto] = useState(getInitialProjeto);
+    const [conteudoContent, setConteudoContent] = useState("");
+
+    const [isTransitioning, setIsTransitioning] = useState(false);
+    const [direction, setDirection] = useState("");
+
+    const isFirstRender = useRef(true);
+
+    const handleOpenProjeto = useCallback(async (projeto) => {
+        isFirstRender.current = false;
+        setDirection("forward");
+        setIsTransitioning(true);
+
+        setTimeout(async () => {
+            setSelectedProjeto(projeto);
+            setConteudoContent("");
+
+            const path = `../${projeto.link}`;
+            const loader = markdownFiles[path];
+            if (loader) {
+                try {
+                    const md = await loader();
+                    setConteudoContent(md);
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+
+            const url = new URL(window.location);
+            url.searchParams.set("projeto", encodeURIComponent(projeto.title));
+            window.history.replaceState({}, "", url);
+
+            setIsTransitioning(false);
+        }, 250);
+    }, []);
+
+    const backToList = useCallback(() => {
+        isFirstRender.current = false;
+        setDirection("backward");
+        setIsTransitioning(true);
+
+        setTimeout(() => {
+            setSelectedProjeto(null);
+            setConteudoContent("");
+
+            const url = new URL(window.location);
+            url.searchParams.delete("projeto");
+            window.history.replaceState({}, "", url);
+
+            setIsTransitioning(false);
+        }, 250);
+    }, []);
+
+    // Carregamento inicial caso venha via URL direto
+    useEffect(() => {
+        if (selectedProjeto && conteudoContent === "") {
+            const path = `../${selectedProjeto.link}`;
+            const loader = markdownFiles[path];
+            if (loader) loader().then(setConteudoContent);
+        }
+    }, [selectedProjeto, conteudoContent]);
+
+    const getAnimClass = () => {
+        if (isFirstRender.current || !direction) return "";
+        if (isTransitioning) {
+            return direction === "forward" ? "exit-to-left" : "exit-to-right";
+        }
+        return direction === "forward" ? "enter-from-right" : "enter-from-left";
+    };
+
+    const handleAnimationEnd = () => {
+        if (!isTransitioning) {
+            isFirstRender.current = true;
+            setDirection("");
+        }
+    };
+
+    const renderedList = useMemo(() => (
+        projetos.map((p) => (
+            <GenericCard
+                key={p.title}
+                type="projeto"
+                data={p}
+                onClick={() => handleOpenProjeto(p)}
+            />
+        ))
+    ), [projetos, handleOpenProjeto]);
 
     return (
-        <div className="page">
-            <div className="content-open">
-                <AnimatePresence mode="wait">
-                    {selectedProjeto ? (
-                        <motion.div
-                            key="detalhe"
-                            initial={firstRenderRef.current ? false : {opacity: 0, x: 40}}
-                            animate={{opacity: 1, x: 0}}
-                            exit={{opacity: 0, x: 40}}
-                            transition={{duration: 0.4}}
-                        >
-                            <ArtigoMarkdown
-                                artigo={{
-                                    title: selectedProjeto.title,
-                                    categories: "",
-                                    date: "",
-                                }}
-                                conteudo={conteudoContent}
-                                onBack={backToList}
-                                banner={selectedProjeto.banner}
-                            />
-                        </motion.div>
-                    ) : (
-                        <div>
-                            <motion.div
-                                key="lista"
-                                initial={firstRenderRef.current ? false : {opacity: 0, x: -40}}
-                                animate={{opacity: 1, x: 0}}
-                                exit={{opacity: 0, x: -40}}
-                                transition={{duration: 0.4}}
-                            >
-                                <div className="top-section top-column">
-                                    {projetos.map((p) => (
-                                        <GenericCard
-                                            key={p.title}
-                                            type="projeto"
-                                            data={p}
-                                            onClick={() => handleOpenProjeto(p)}
-                                        />
-                                    ))}
-                                </div>
-                            </motion.div>
+        <>
+            <div onAnimationEnd={handleAnimationEnd} className={`transition-container ${getAnimClass()}`}>
+                {selectedProjeto ? (
+                    <div className="view-wrapper">
+                        <ArtigoMarkdown
+                            artigo={{
+                                title: selectedProjeto.title,
+                                categories: "",
+                                date: "",
+                            }}
+                            conteudo={conteudoContent}
+                            onBack={backToList}
+                            banner={selectedProjeto.banner}
+                        />
+                    </div>
+                ) : (
+                    <div className="page">
+                        <div className="view-wrapper">
+                            <div className="top-section top-column">
+                                {renderedList}
+                            </div>
                         </div>
-                    )}
-                </AnimatePresence>
+                    </div>
+                )}
             </div>
-        </div>
+        </>
     );
 }
 

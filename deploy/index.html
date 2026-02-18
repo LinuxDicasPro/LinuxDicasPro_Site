@@ -43,15 +43,23 @@
                 z-index: 0;
             }
 
-            @media (max-width: 599px) { /* 600px */
+            @media (max-width: 599px) {
                 .app-conteiner-title {
                     text-align: left;
                     width: calc(100% - 15px);
                     padding: 1rem 0 0.9rem 15px;
                 }
-
                 .app-conteiner-title h1 {
                     margin-bottom: 0;
+                }
+            }
+
+            @media (max-width: 359px) {
+                .app-conteiner-title {
+                    padding: 1.6rem 0 1.1rem 15px;
+                }
+                .app-conteiner-title h1 {
+                    font-size: 1.6rem;
                 }
             }
         </style>

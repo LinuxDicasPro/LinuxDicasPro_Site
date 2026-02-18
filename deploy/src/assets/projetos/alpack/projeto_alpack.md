@@ -2,28 +2,35 @@
 
 ## Gerencie Ambientes Alpine e Compile Binários Estáticos com Simplicidade
 
-**ALPack** é uma ferramenta shell simples projetada para criar e gerenciar
-*rootfs* do **Alpine Linux** de forma prática e reproduzível. Ele funciona com
-**proot** ou **bubblewrap (bwrap)** e foi pensado para ser distribuído como
-**binário estático** — ou seja, sem dependências dinâmicas no host — facilitando
-o uso em cenários de CI, máquinas de desenvolvedor e ambientes isolados.
+**ALPack** é uma ferramenta desenvolvida em Rust projetada para criar e gerenciar
+vários ambientes *rootfs* do **Alpine Linux** de forma prática e reproduzível.
+Ele usa para isso ferramentas como **proot** ou **bubblewrap (bwrap)**. Foi pensado 
+especificamente para ser distribuído como **binário estático**, ou seja,
+sem dependências dinâmicas no host, facilitando o uso em cenários de CI,
+máquinas de desenvolvedor e ambientes isolados. 
 
-Ele foi criado especialmente para compilação de binário estático. Portanto, por
-padrão ele vai gerar um rootfs completo pronto para trabalhar com builds e
-desenvolvimento de pacotes. Porém, há parâmetros que podem ser usados para
-configuração de um ambiente mínimo.
+Ele foi criado especialmente para compilação de binário estático. Portanto, ele foi
+feito para gerar um rootfs completo e pronto para trabalhar com builds e
+desenvolvimento de pacotes e compilação de binários estáticos. Porém, há parâmetros
+que podem ser usados para configuração de um ambiente mínimo caso seja necessário,
+o que amplia o uso da ferramenta para outros fins.
 
-ALPack é uma ferramenta pensada para simplicidade e eficiência: um binário que
-**não exige dependências** para ser distribuído e que
-**oferece um ambiente Alpine isolado** ideal para compilar binários estáticos,
-testar APKBUILDs e criar pacotes reprodutíveis. A combinação de rootfs leve,
-suporte a `proot`/`bwrap` e utilitários integrados torna o ALPack uma opção
-prática para desenvolvedores e pipelines de CI.
+ALPack é uma ferramenta pensada para simplicidade e eficiência. Ele é uma ferramenta que: 
+- **Não exige dependências** para ser distribuído, pois possui um sistema automatizado
+  para detectar se o `proot` ou bubblewrap `(bwrap)` está instalado e
+  instalado-os logo em seguida se não estiverem instaladosno sistema.
+- **Oferece um ambiente Alpine isolado** ideal para compilar binários estáticos,
+testar APKBUILDs e criar pacotes reprodutíveis.
+
+A combinação de rootfs leve, suporte a `proot`/`bwrap` e utilitários integrados,
+principalmente para gerenciamento de APKBUILDs em repositório de sources do Alpine,
+torna o ALPack uma opção prática para desenvolvedores e pipelines de CI.
 
 ![](alpack-run.gif)
 
 ## Objetivo
 
+- Fácil portabilidade;
 - Ser simples, prático e autossuficiente;
 - Pode ser usado como ambiente Alpine em sandbox;
 - Feito para testar e trabalhar com **APKBUILDs** mesmo fora do Alpine Linux;
@@ -31,13 +38,13 @@ prática para desenvolvedores e pipelines de CI.
 
 ## Principais Funcionalidades
 
-- Criar e manter um ambiente Alpine Linux pronto para desenvolvimento;
-- Suporte a criação de ambientes mínimos.
-- Rodar comandos dentro do rootfs via `proot` ou `bwrap`;
-- Instalar/gerenciar pacotes com `apk` dentro do rootfs;
+- Criar e manter um ambiente Alpine Linux pronto para desenvolvimento de pacotes;
+- Suporte a criação e manutenção de vários ambientes Alpine Linux.
+- Suporte a execução de comandos dentro do rootfs via `proot` ou `bwrap`;
+- Instalação e gerenciamento de pacotes usando um wrapper do `apk` dentro do rootfs;
 - Ferramentas para pesquisar e baixar `aports` e compilar **APKBUILDs** via `builder`;
-- Instalar, remover e pesquisar pacotes no ambiente isolado;
-- Compatível com builds e workflows de **binários estáticos**.
+- Também com suporte para pesquisa e download no repositório **Adélie Package Tree**
+  para compilar no Alpine Linux.
 
 ## 🚀 Uso
 
@@ -47,61 +54,70 @@ ALPack <parâmetro> [opções] [--] [ARGS...]
 
 ## 📌 Parâmetros Disponíveis
 
-- **setup** ➔ Inicializa ou configura o ambiente rootfs  
-- **run** ➔ Executa comandos dentro do rootfs  
-- **config** ➔ Exibe ou modifica a configuração global  
-- **aports** ➔ Gerencia repositórios locais do *aports*  
-- **builder** ➔ Utilitário para construir pacotes e imagens  
-- **apk** ➔ Executa o gerenciador de pacotes `apk`  
-- **add | install <ARGS>** ➔ Instala pacotes no rootfs  
-- **del | remove <ARGS>** ➔ Remove pacotes do rootfs  
-- **-s, search <ARGS>** ➔ Busca pacotes disponíveis  
-- **-u, update** ➔ Atualiza índices e pacotes instalados  
-- **fix** ➔ Tenta corrigir pacotes quebrados  
+- **setup** ➔ Instalação e reinstalação o ambiente rootfs;
+- **run** ➔ Execução de comandos dentro do rootfs;
+- **config** ➔ Exibição ou modificação de configurações da ferramenta;
+- **aports** ➔ Gerenciador de download integrado para os sources do repositório *aports*;
+- **aptree** ➔ Gerenciador de download integrado para o *Adélie Package Tree*;
+- **builder** ➔ Utilitário para construir pacotes APK para instalação no ambiente Alpine;
+- **apk** ➔ Wrapper para o gerenciador de pacotes `apk`;  
+- **add | install <ARGS>** ➔ Instala pacotes no rootfs (alias para `apk add`);
+- **del | remove <ARGS>** ➔ Remove pacotes do rootfs (alias para `apk del`);
+- **-s, search <ARGS>** ➔ Busca pacotes disponíveis (alias para `apk search`);
+- **-u, update** ➔ Atualiza o rootfs (alias para `apk update && apk upgrade`);
+- **fix** ➔ Tenta corrigir pacotes quebrados (alias para `apk fix`);
 
 ## ⚙️ Opções por parâmetro
 
 ### 📌 Setup
-- `--no-cache` ➔ Desabilita cache  
-- `-r, --reinstall` ➔ Reinstala pacotes  
-- `--edge` ➔ Usa o repositório *edge*  
-- `--minimal` ➔ Instala apenas pacotes mínimos  
-- `--mirror=<URL>` ➔ Define mirror Alpine  
-- `--cache=<DIR>` ➔ Define diretório de cache  
-- `-R, --rootfs=<DIR>` ➔ Define diretório rootfs  
+- `--no-cache` ➔ Desabilita cache;
+- `-r, --reinstall` ➔ Reinstala o ambiente rootfs;  
+- `--edge` ➔ Usa o repositório *edge* para a configuração do ambiente; 
+- `--minimal` ➔ Instala apenas o sistema rootfs básico;
+- `--mirror=<URL>` ➔ Define um mirror rootfs do Alpine;
+- `--cache=<DIR>` ➔ Define diretório de cache;
+- `-R, --rootfs=<DIR>` ➔ Define o diretório para o rootfs;
 
 ### 📌 Run
-- `-0, --root` ➔ Executa com privilégios de root  
+- `-0, --root` ➔ Executa com privilégios de root (simulado pelo próprio `proot` ou `bwrap`);  
 - `-i, --ignore-extra-binds` ➔ Ignora binds adicionais  
-- `-b, --bind-args <ARGS>` ➔ Montagens extras  
-- `-c, --command <CMD>` ➔ Comando(s) a executar  
-- `-R, --rootfs=<DIR>` ➔ Define diretório rootfs  
+- `-n, --no-groups` ➔ Ignora bind de `/etc/passwd` e `/etc/groups`;
+- `-b, --bind-args <ARGS>` ➔ Montagens extras;
+- `-c, --command <CMD>` ➔ Comandos a serem executados no rootfs;
+- `-R, --rootfs=<DIR>` ➔ Define o diretório para o rootfs;
 
 ### 📌 Config
-- `--use-proot` ➔ Usa **proot** (padrão)  
-- `--use-bwrap` ➔ Usa **bubblewrap**  
-- `--use-latest-stable` ➔ Usa release *latest-stable* (padrão)  
-- `--use-edge` ➔ Usa release *edge*  
-- `--cache-dir=<DIR>` ➔ Define diretório de cache  
-- `--output-dir=<DIR>` ➔ Define diretório de saída  
-- `--rootfs-dir=<DIR>` ➔ Define diretório rootfs  
-- `--default-mirror=<URL>` ➔ Define mirror padrão  
+- `--use-proot` ➔ Configura o **proot** para o rootfs (padrão);
+- `--use-bwrap` ➔ Configura o **bubblewrap** para o rootfs; 
+- `--use-latest-stable` ➔ Usa por padrão, a release *latest-stable* (padrão);
+- `--use-edge` ➔ Usa por padrão, a release *edge*;  
+- `--cache-dir=<DIR>` ➔ Define o diretório de cache;
+- `--output-dir=<DIR>` ➔ Define o diretório de saída;
+- `--rootfs-dir=<DIR>` ➔ Define o diretório para o rootfs;
+- `--default-mirror=<URL>` ➔ Define um mirror padrão;
 
 ### 📌 Aports
-- `-u, --update` ➔ Atualiza repositório local  
-- `-s, --search=<PKG>` ➔ Busca pacote no aports  
-- `-g, --get=<PKG>` ➔ Baixa APKBUILD  
-- `-R, --rootfs=<DIR>` ➔ Define diretório rootfs  
+- `-u, --update` ➔ Atualiza a base de dados local;
+- `-s, --search=<PKG>` ➔ Busca pacotes na base de dados do *aports*;
+- `-g, --get=<PKG>` ➔ Baixa um APKBUILD do repositório do *aports* no git;
+- `-R, --rootfs=<DIR>` ➔ Define o diretório para o rootfs;
+
+### 📌 Aptree
+- `-u, --update` ➔ Atualiza a base de dados local;
+- `-s, --search=<PKG>` ➔ Busca pacotes na base de dados do *Adélie Package Tree*;
+- `-g, --get=<PKG>` ➔ Baixa um APKBUILD do repositório do *Adélie Package Tree* no git;
+- `-R, --rootfs=<DIR>` ➔ Define o diretório para o rootfs;
 
 ### 📌 Builder
-- `-a, --apkbuild=<APKBUILD>` ➔ Usa APKBUILD específico  
-- `-R, --rootfs=<DIR>` ➔ Define diretório rootfs  
+- `-a, --apkbuild=<APKBUILD>` ➔ Selecionar vários APKBUILDs ou diretórios
+  contendo um APKBUILD;
+- `-R, --rootfs=<DIR>` ➔ Define o diretório para o rootfs;
 
 ## 🌍 Variáveis de Ambiente
 
-- `ALPACK_ARCH` ➔ Arquitetura alvo (`x86_64`, `aarch64`, etc.)  
-- `ALPACK_ROOTFS` ➔ Caminho para o rootfs usado pelo ALPack  
-- `ALPACK_CACHE` ➔ Caminho para o cache usado pelo ALPack  
+- `ALPACK_ARCH` ➔ Arquitetura alvo (`x86_64`, `aarch64`, etc.);
+- `ALPACK_ROOTFS` ➔ Caminho para o rootfs usado pelo ALPack;
+- `ALPACK_CACHE` ➔ Caminho para o cache usado pelo ALPack;
 
 ## Por que usar ALPack para Compilar Binários Estáticos?
 
@@ -109,13 +125,14 @@ Compilar binários estáticos tem grande vantagem quando você precisa distribui
 um executável que não dependa da libc do host ou de bibliotecas dinâmicas.
 ALPack facilita esse processo porque:
 
-- Fornece um **rootfs Alpine pronto e previsível**, ou um ambiente mínimo onde você
-  pode controlar as versões das ferramentas de build.
-- Isola o build do sistema host (sem sujar o sistema ou depender de toolchains locais).
-- É possível distribuir ALPack como binário estático, simplificando a portabilidade
-  da própria ferramenta para qualquer ambiente sem instalar várias dependências.
-- Suporta workflows com `APKBUILD`/`abuild` ou builds manuais, permitindo empacotar
-  o resultado como APK ou tarball.
+- Fornece um **rootfs Alpine pronto e previsível** para compilação, ou um ambiente mínimo
+  onde você pode ter controle sobre as ferramentas de build usadas;
+- Isola o build do sistema host, ou seja, a compilação é feita sem sujar o sistema
+  ou depender de toolchains locais;
+- O ALPack é distribuído como um binário estático, simplificando a portabilidade
+  da própria ferramenta para qualquer ambiente sem instalar várias dependências;
+- O Alpine Linux possui as bibliotecas estáticas que o `c/cpp` precisa para compilar
+  seus binários estáticos. 
 
 ## Preview
 
@@ -131,11 +148,18 @@ Abaixo um fluxo prático, pensado para ser direto e repetível.
 
 ### 1) Como Preparar o Ambiente Rootfs
 
+Primeiramente, você pode começar com um ambiente padrão. Use `--edge` se quiser trabalhar
+também com APKBUILD (recomendado pela documentação para build no alpine).
+
 ```bash
 $ ALPack setup --edge 
 ```
 
 ### 2) Como Executar um Comando dentro do Rootfs
+
+Pode ser executado comandos de diferentes formas. Opcionalmente, use `--`, se precisar
+distinguir parâmetros usados no ALPack de comandos a serem executados. O parâmetro `-c`
+também é opcional e pode ser útil em alguns casos.
 
 ```bash
 $ ALPack run -- cat /etc/os-release
@@ -144,38 +168,46 @@ $ ALPack run -c "cat /etc/os-release"
 
 ### 3) Exemplo de como Montar/Fornecer o Código-Fonte ao Rootfs
 
-Você pode bindar a pasta do seu projeto no host dentro do rootfs com `--bind-args`:
+Você pode fazer o bind do diretório de seu projeto no host dentro do rootfs
+com `--bind-args` como esse exemplo:
 
 ```bash
-$ ALPack run --bind-args "--bind /home/usuario/projeto:/src" -c "cd /src && ./build.sh"
+$ ALPack run --b "--bind /home/usuario/projeto:/src" -c "cd /src && ./build.sh"
 ```
 
-ou copiar o código para o rootfs quando necessário.
+Esse exemplo pode ser mais útil em situações em que seu projeto não está na home.
 
 ### 4) Como Compilar com Flags de Link Estático
 
-Para C/C++ (exemplo usando `gcc`):
+Segue alguns exemplos para C/C++:
 
 ```bash
-# dentro do rootfs
-export CFLAGS="-O2 -pipe -static -s"
-export LDFLAGS="-static"
-make
-# ou
-gcc $CFLAGS -o meuapp src/main.c $LDFLAGS
+# Exemplo mais forçado que existe
+PKG_CONFIG="pkg-config --static" \
+CFLAGS="-static" \
+LDFLAGS="-static" \
+./configure --disable-shared --enable-static
+
+# -all-static é opcional, mas as vezes é essencial
+make LDFLAGS="-all-static"
 ```
 
 Após a compilação, verifique se o binário é realmente estático:
 
 ```bash
-$ ldd meuapp || true  # se responder "not a dynamic executable" é estático
-# ou
-$ readelf -d meuapp | grep NEEDED || true
+$ ldd binario-estatico
+## not a dynamic executable
+## statically linked
+
+$ file binario-estatico 
+## ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked,... 
+## ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked,...
 ```
 
-Remova símbolos desnecessários: 
+Removendo símbolos desnecessários: 
+
 ```bash
-$ strip --strip-all meuapp
+$ strip --strip-all binario-estatico
 ```
 
 ## Notas sobre **proot** vs **bubblewrap** (bwrap)

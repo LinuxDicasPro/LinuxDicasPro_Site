@@ -1,11 +1,18 @@
+import { memo, useMemo } from "react";
 import '../css/GenericCard.css'
 
-const banners = import.meta.glob("../assets/*/*/banner.webp", {eager: true});
+const banners = import.meta.glob("../assets/*/*/banner.webp", { eager: true });
+const bannerMap = Object.fromEntries(
+    Object.entries(banners).map(([path, module]) => [path.replace('../', ''), module.default])
+);
 
-const GenericCard = ({type, data, onClick}) => {
-    let banner = data.banner;
-    const bannerUrl = banner && typeof banner === "string" ? banners[`../${banner}`]?.default || banner : banner;
-    console.log("BANNER MAPEADO", bannerUrl);
+const GenericCard = ({ type, data, onClick }) => {
+    const bannerUrl = bannerMap[data.banner] || data.banner;
+
+    const categoryTags = useMemo(() => {
+        if (!data.categories) return [];
+        return data.categories.split(',').map(cat => cat.trim());
+    }, [data.categories]);
 
     switch (type) {
         case "projeto":
@@ -28,10 +35,8 @@ const GenericCard = ({type, data, onClick}) => {
                         <img src={String(bannerUrl)} alt={data.title} loading="lazy" decoding="async"/>
                         <div className="card-content">
                             <div className="generic-card-categories">
-                                {data.categories && data.categories.split(',').map((cat, index) => (
-                                    <span key={index} className="category-tag">
-                                        {cat.trim()}
-                                    </span>
+                                {categoryTags.map((cat, index) => (
+                                    <span key={index} className="category-tag">{cat}</span>
                                 ))}
                             </div>
                             <h3>{data.title}</h3>
@@ -61,4 +66,4 @@ const GenericCard = ({type, data, onClick}) => {
     }
 };
 
-export default GenericCard;
+export default memo(GenericCard);

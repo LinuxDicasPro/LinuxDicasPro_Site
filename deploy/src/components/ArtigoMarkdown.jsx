@@ -1,17 +1,25 @@
+import { memo, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from "remark-gfm";
-import {Prism as SyntaxHighlighter} from 'react-syntax-highlighter';
-import {nightOwl} from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { nightOwl } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import icon from "../assets/back.svg";
 import '../css/ArtigoMarkdown.css';
 import '../css/ArtigoMD.css';
 
-const images = import.meta.glob("../assets/*/*/*.{webp,gif}", {eager: true});
+const rawImages = import.meta.glob("../assets/*/*/*.{webp,gif}", { eager: true });
+const imagesMap = Object.fromEntries(
+    Object.entries(rawImages).map(([path, module]) => {
+        const key = path.replace('../', '');
+        return [key, module.default];
+    })
+);
 
-const ImageRenderer = ({src, alt}) => {
-    const normalizedSrc = src.startsWith('./') ? src.substring(2) : src;
-    const imageKey = Object.keys(images).find(key => key.endsWith(normalizedSrc));
-    const finalSrc = imageKey ? images[imageKey].default : src;
+const ImageRenderer = ({ src, alt }) => {
+    const cleanSrc = src.startsWith('./') ? src.substring(2) : src;
+    const finalSrc = imagesMap[cleanSrc] ||
+        Object.entries(imagesMap).find(([path]) => path.endsWith(cleanSrc))?.[1] ||
+        src;
 
     return (
         <img
@@ -19,19 +27,21 @@ const ImageRenderer = ({src, alt}) => {
             alt={alt || ''}
             className="artigo-markdown-image"
             loading="lazy"
-            style={{maxWidth: '100%', height: 'auto'}}
         />
     );
 };
 
-const ArtigoMarkdown = ({artigo, conteudo, onBack, banner}) => {
-    const bannerUrl = banner && typeof banner === 'string' ? images[`../${banner}`]?.default || banner : banner;
-    console.log("BANNER MAPEADO", bannerUrl);
+const ArtigoMarkdown = ({ artigo, conteudo, onBack, banner }) => {
+    const bannerUrl = useMemo(() => {
+        if (!banner) return null;
+        return imagesMap[banner] ||
+            Object.entries(imagesMap).find(([path]) => path.endsWith(banner))?.[1] ||
+            banner;
+    }, [banner]);
 
-    // noinspection JSUnusedGlobalSymbols
-    const customComponents = {
+    const customComponents = useMemo(() => ({
         img: ImageRenderer,
-        code({className, children, ...props}) {
+        code({ className, children, ...props }) {
             const match = /language-(\w+)/.exec(className || '');
             const isInline = !className;
 
@@ -45,7 +55,6 @@ const ArtigoMarkdown = ({artigo, conteudo, onBack, banner}) => {
                         border: '1px solid #313c49',
                         padding: '18px 18px 12px 18px',
                         borderRadius: '8px',
-                        fontSize: '0.95rem',
                     }}
                     {...props}
                 >
@@ -57,48 +66,52 @@ const ArtigoMarkdown = ({artigo, conteudo, onBack, banner}) => {
                 </code>
             );
         }
-    };
+    }), []);
 
     return (
-        <div className="artigo-markdown-scroll">
-            <div className="artigo-markdown">
-                <div className="artigo-markdown-border">
-                    <div className="artigo-markdown-voltar-wrapper">
-                        <button className="artigo-markdown-voltar" onClick={onBack}>
-                            <img src={String(icon)} alt="Voltar" className="icone-voltar"/>
-                        </button>
-                    </div>
+        <>
+            <div className="artigo-markdown-wrapper-header">
+                <div className="artigo-markdown-voltar-wrapper">
+                    <button onClick={onBack} className="artigo-markdown-voltar">
+                        <img src={String(icon)} alt="Voltar" className="icone-voltar" />
+                    </button>
+                </div>
+            </div>
+            <div className="artigo-markdown-scroll">
+                <div className="artigo-markdown">
+                    <div className="artigo-markdown-border">
+                        {bannerUrl && (
+                            <img className="artigo-markdown-banner" src={bannerUrl} alt={artigo.title}/>
+                        )}
 
-                    {bannerUrl && (
-                        <img className="artigo-markdown-banner" src={bannerUrl} alt={artigo.title}/>
-                    )}
-
-                    <div className="generic-card-artigo artigo-markdown-content">
-                        {artigo.categories && (
-                            <div className="generic-card-categories">
-                                {String(artigo.categories).split(',').map((cat, index) => (
-                                    <span key={index} className="artigo-md-tag">
+                        <div className="generic-card-artigo artigo-markdown-content">
+                            {artigo.categories && (
+                                <div className="generic-card-categories">
+                                    {String(artigo.categories).split(',').map((cat, index) => (
+                                        <span key={index} className="artigo-md-tag">
                                         {cat.trim()}
                                     </span>
-                                ))}
-                            </div>
-                        )}
-                        <h1>{artigo.title}</h1>
-                        {artigo.date && (<p>{artigo.date}</p>)}
-                    </div>
+                                    ))}
+                                </div>
+                            )}
+                            <h1>{artigo.title}</h1>
+                            {artigo.date && (<p>{artigo.date}</p>)}
+                        </div>
 
-                    <div className="artigo-md">
-                        <ReactMarkdown
-                            remarkPlugins={[remarkGfm]}
-                            components={customComponents}
-                        >
-                            {conteudo}
-                        </ReactMarkdown>
+                        <div className="artigo-md">
+                            <ReactMarkdown
+                                remarkPlugins={[remarkGfm]}
+                                components={customComponents}
+                            >
+                                {conteudo}
+                            </ReactMarkdown>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </>
+
     );
 };
 
-export default ArtigoMarkdown;
+export default memo(ArtigoMarkdown);

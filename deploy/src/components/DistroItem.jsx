@@ -20,9 +20,11 @@ const DistroItem = ({icon, name, categories = [], link}) => {
     return (
         <a href={link} target="_blank" rel="noopener noreferrer" className="distros-item-link">
             <div className="distros-item">
-                <img src={icon} alt={name} className="distro-icon"/>
-                <div className="distro-info-wrapper">
+                <div className="distro-logoname">
+                    <img src={icon} alt={name} className="distro-icon"/>
                     <span className="distro-name">{name}</span>
+                </div>
+                <div className="distro-info-wrapper">
                     <div className="distro-tags-container">
                         {categories && categories.length > 0 && categories.map((cat, index) => (
                             <span key={index} className={`distro-tag ${getTagClass(cat)}`}>

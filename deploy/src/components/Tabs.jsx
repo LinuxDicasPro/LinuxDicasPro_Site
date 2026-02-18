@@ -1,18 +1,36 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useMemo} from 'react';
 import '../css/SideMenu.css'
 import icon from "../assets/menu.svg";
 
 const Tabs = ({children, defaultIndex = 0}) => {
-    const [activeIndex, setActiveIndex] = useState(defaultIndex);
+    // 1. Extraímos as abas primeiro para poder pesquisar o índice na URL
+    const tabs = useMemo(() =>
+        React.Children.toArray(children).filter(
+            (child) => React.isValidElement(child) && child.type.displayName === 'Tab'
+        ), [children]
+    );
+
+    // 2. Função para descobrir o índice correto ANTES de renderizar
+    const getInitialIndex = () => {
+        const params = new URLSearchParams(window.location.search);
+        const tabParam = params.get("tab");
+
+        if (tabParam) {
+            const index = tabs.findIndex(
+                (t) => t.props.label.toLowerCase().replace(/\s+/g, "") === tabParam.toLowerCase()
+            );
+            if (index >= 0) return index;
+        }
+        return defaultIndex;
+    };
+
+    // 3. Inicializamos o estado já com o índice da URL
+    const [activeIndex, setActiveIndex] = useState(getInitialIndex);
     const [isMobile, setIsMobile] = useState(window.innerWidth < 600);
     const [menuOpen, setMenuOpen] = useState(false);
 
-    const tabs = React.Children.toArray(children).filter(
-        (child) => React.isValidElement(child) && child["type"]["displayName"] === 'Tab'
-    );
-
     const panels = React.Children.toArray(children).filter(
-        (child) => React.isValidElement(child) && child["type"]["displayName"] === 'TabPanel'
+        (child) => React.isValidElement(child) && child.type.displayName === 'TabPanel'
     );
 
     useEffect(() => {
@@ -20,18 +38,6 @@ const Tabs = ({children, defaultIndex = 0}) => {
         window.addEventListener("resize", handleResize);
         return () => window.removeEventListener("resize", handleResize);
     }, []);
-
-    useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const tab = params.get("tab");
-
-        if (tab) {
-            const index = tabs.findIndex(
-                (t) => t["props"].label.toLowerCase().includes(tab.toLowerCase())
-            );
-            if (index >= 0) setActiveIndex(index);
-        }
-    }, [tabs]);
 
     const handleTabClick = (index, label) => {
         setActiveIndex(index);
@@ -59,11 +65,11 @@ const Tabs = ({children, defaultIndex = 0}) => {
                                 <li
                                     key={index}
                                     className={index === activeIndex ? "active" : ""}
-                                    onClick={() => handleTabClick(index, tab["props"].label)}
+                                    onClick={() => handleTabClick(index, tab.props.label)}
                                 >
-                                    {icon &&
-                                        <img src={tab["props"].icon} alt={tab["props"].label} className="tab-icon"/>}
-                                    {tab["props"].label}
+                                    {tab.props.icon &&
+                                        <img src={tab.props.icon} alt={tab.props.label} className="tab-icon"/>}
+                                    {tab.props.label}
                                 </li>
                             ))}
                         </ul>
@@ -75,7 +81,7 @@ const Tabs = ({children, defaultIndex = 0}) => {
                         React.cloneElement(tab, {
                             key: index,
                             isActive: index === activeIndex,
-                            onClick: () => handleTabClick(index, tab["props"].label),
+                            onClick: () => handleTabClick(index, tab.props.label),
                         })
                     )}
                 </ul>
@@ -85,7 +91,7 @@ const Tabs = ({children, defaultIndex = 0}) => {
                 {panels.map((panel, index) => (
                     <div
                         key={index}
-                        style={{display: index === activeIndex ? "block" : "none"}}
+                        style={{ display: index === activeIndex ? "block" : "none" }}
                     >
                         {panel}
                     </div>

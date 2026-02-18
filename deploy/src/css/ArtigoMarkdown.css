@@ -1,4 +1,50 @@
+.transition-container {
+    width: 100%;
+    will-change: opacity, transform;
+}
+
+.enter-from-right {
+    animation: slideInFromRight 0.4s ease-out forwards;
+}
+
+.enter-from-left {
+    animation: slideInFromLeft 0.4s ease-out forwards;
+}
+
+.exit-to-left {
+    animation: slideOutToLeft 0.4s ease-in forwards;
+}
+
+.exit-to-right {
+    animation: slideOutToRight 0.4s ease-in forwards;
+}
+
+@keyframes slideInFromRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInFromLeft {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideOutToLeft {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(-40px); }
+}
+
+@keyframes slideOutToRight {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(40px); }
+}
+
+.view-wrapper {
+    width: 100%;
+}
+
 .artigo-markdown-scroll {
+    height: calc(100vh - 220px);
     padding-bottom: 8rem;
     overflow-y: auto;
 }
@@ -15,6 +61,15 @@
     border-radius: 14px;
     border: 2px solid #7AE2CF;
     margin-top: 5px;
+}
+
+.artigo-markdown-wrapper-header {
+    position: sticky;
+    top: 0;
+    max-width: 1200px;
+    padding-left: 60px;
+    padding-right: 60px;
+    margin: 0 auto;
 }
 
 .artigo-markdown-voltar-wrapper {
@@ -39,7 +94,6 @@
 
 .artigo-markdown-content {
     max-width: 100%;
-    margin-top: 1rem;
     margin-bottom: 3rem;
 }
 
@@ -49,37 +103,43 @@
 }
 
 .artigo-markdown-banner {
-    width: 1200px;
-    margin: -14px -22px 10px -22px;
-    height: 42vh;
+    width: calc(100% + 40px);
+    margin: -10px -20px 30px -20px;
+    height: 40vh;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
     object-fit: cover;
 }
 
-@media (max-width: 599px) { /* 600px */
+@media (max-width: 599px) {
+    .transition-container {
+        margin-top: 51px;
+    }
+    .artigo-markdown-scroll {
+        height: calc(100vh - 200px);
+    }
     .artigo-markdown {
         padding: 0;
     }
-
     .artigo-markdown-content h1 {
         font-size: 1.4rem !important;
     }
-
     .artigo-markdown-border {
-        padding: 15px;
         border: none;
-        margin-top: 0;
+        margin-top: -1px;
     }
-
     .artigo-markdown-voltar-wrapper {
-        transform: translate(0, -4.36rem);
+        transform: translate(0, -3.5rem);
         right: 4rem;
+    }
+    .artigo-markdown-banner {
+        height: 30vh;
+        border-radius: 0;
     }
 }
 
-@media (min-width: 600px) { /* 600px */
+@media (min-width: 600px) {
     .artigo-markdown-voltar-wrapper {
-        transform: translate(-4.4rem, -0.87rem);
+        transform: translate(-3.1rem, 0.92rem);
     }
 }

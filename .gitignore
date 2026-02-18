@@ -1,0 +1,4 @@
+/deploy/.idea
+/deploy/.vercel
+/deploy/dist
+/deploy/node_modules
