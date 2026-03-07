@@ -7,7 +7,7 @@
 Um projeto desenvolvido em **React (Vite)** integrado ao **Firebase Realtime Database**.
 O objetivo é organizar e exibir **produtos recomendados, artigos e comunicados**,
 com cache inteligente e um **tema escuro moderno**. O projeto é preparado para
-**deploy no Render ou Vercel**.
+**deploy no Vercel**.
 
 ## 🚀 Funcionalidades
 
@@ -31,6 +31,3 @@ com cache inteligente e um **tema escuro moderno**. O projeto é preparado para
 - [React Markdown](https://github.com/remarkjs/react-markdown)  
 
 - [Remark GFM](https://github.com/remarkjs/remark-gfm)  
-
-- [Framer Motion](https://www.framer.com/motion/)  
-
